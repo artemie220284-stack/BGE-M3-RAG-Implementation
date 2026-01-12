@@ -1,0 +1,1919 @@
+===== Page 1 =====
+
+川大学
+SICHUAN UNIVERSITY
+
+第五章 模板
+
+计算机学院（软件学院、智能科学与技术学院）
+周 佩
+
+===== Page 2 =====
+
+# 目录
+
+- 函数模板
+- 类模板
+- STL标准模板库
+
+===== Page 3 =====
+
+# §5.1 函数模板
+
+## 【例1】求两个数中的大者  
+(分别考虑整数、长整数、实数的情况)。
+
+#include <iostream>
+using namespace std;
+int Max(int x,int y)    //整数比较
+{ return x>y? x:y; }    //长整数比较
+long Max(long x, long y)
+{ return x>y? x:y; }
+double Max(double x, double y) //实数比较
+{ return x>y? x:y; }
+
+===== Page 4 =====
+
+int main(){
+    int a=12,b=34,m;
+    long c=67890,d=67899,n;
+    double e=12.34,f=56.78,p;
+    m=Max(a,b);
+    n=Max(c,d);
+    p=Max(e,f) ;
+    cout<<"int_max="<<m<<endl;
+    cout<<"long_max="<<n<<endl;
+    cout<<"double_max="<<p <<endl ;
+    return 0;
+
+程序运行结果如下：
+int_max=34
+long_max=67899
+double_max=56.78
+
+===== Page 5 =====
+
+- 是否可以用一段通用代码来描述上述3个函数呢？
+
+template < class Type >
+
+Type Max( Type a, Type b )
+
+{
+    return a>b? a:b ;
+}
+
+//Type用前述的int、long、double替换可得到上述三个函数。
+
+对算法相同而数据类型不同的函数进行抽象，此即为模板
+
+===== Page 6 =====
+
+# §5.1 函数模板
+
+- 正因为使用宏在功能上的不便和不进行类型检查的危险，C++引入了模板的概念。
+
+## 模板
+- 函数模板
+- 类模板
+
+2025-11-20
+
+===== Page 7 =====
+
+§5.1.1 函数模板的定义
+
+【例2】将【例1】的程序改为通过函数模板实现。
+
+template <class T>
+T Max(T x, T y)
+{
+    return x>y? x:y;
+}
+
+类型参数的类型
+也包含类类型
+
+2025-11-20    7
+
+===== Page 8 =====
+
+int main(){
+    int a=12,b=34,m;
+    long c=67890,d=67899,n;
+    double e=12.34,f=56.78,p;
+
+程序运行结果如下：
+int_max=34
+long_max=67899
+double_max=56.78
+
+m=Max(a,b); //调用函数模板，此时T被int取代
+
+n=Max(c,d); //调用函数模板，此时T被long取代
+
+p=Max(e,f) ; //调用函数模板，此时T被double取代
+
+cout<<"int_max="<<m<<endl;
+cout<<"long_max="<<n <<endl;
+cout<<"double_max="<<p <<endl ;
+return 0; }
+
+实例化函数模板，
+T被替代为int、long、
+double
+
+2025-11-20
+
+===== Page 9 =====
+
+§5.1.1 函数模板的定义
+
+定义函数模板的一般形式为：
+
+template <typename T> 或 template <class T>
+
+返回类型 函数名(形参表)
+{
+   函数体
+}
+
+返回类型 函数名(形参表)
+{
+   函数体
+}
+
+2025-11-20
+
+===== Page 10 =====
+
+§5.1.1 函数模板的定义
+
+说明：
+
+（1）在定义模板时，不允许template语句与函数模板之间有任何其他语句。下面的模板定义是错误的：
+
+template <typename T>
+
+int a; //错误，不允许在此位置有任何语句
+
+T Max(T x, T y){ ... }
+
+2025-11-20    10
+
+===== Page 11 =====
+
+§5.1.1 函数模板的定义
+
+说明：
+
+（2）可以使用class或typename作为模板参数的类型关键字。
+
+2025-11-20    11
+
+===== Page 12 =====
+
+§5.1.1 函数模板的定义
+
+说明：
+
+（3）函数模板的类型参数可以不止一个，可根据实际需要确定个数，但每个类型参数都必须用关键字typename或class限定。
+
+template <class T1, class T2, class T3>
+
+T1 Func (T1 a, T 2 b, T3 c){ ... }
+
+2025-11-20    12
+
+===== Page 13 =====
+
+# §5.1.2 函数模板的实例化
+
+❖ 函数模板与模板函数的关系如图5-1所示：
+
+Max函数模板  
+template <typename T>  
+T Max(T x,T y)  
+{ return x>y? x:y; }
+
+---
+
+## 实例化
+Max(a,b)生成的模板函数  
+a,b为int类型  
+int Max(int x,int y)  
+{ return x>y? x:y; }
+
+---
+
+## 实例化
+Max(e,f)生成的模板函数  
+e,f为double类型  
+double Max(double x, double y)  
+{ return x>y? x:y; }
+
+---
+
+## 实例化
+Max(c,d)生成的模板函数  
+c,d为long类型  
+long Max(long x, long y)  
+{ return x>y? x:y; }
+
+---
+
+2025-11-20
+
+===== Page 14 =====
+
+# 含有类型参数的函数代码就是函数模板。
+
+- **函数模板**  
+  实例化  
+  模板函数  
+
+- **使用函数模板的方法是：**
+  1. 先定义函数模板，______  
+  2. 每次调用函数模板时的模板函数。  
+  2025-11-20  
+
+---
+
+## 编译系统为它生成可执行代码吗？
+
+### 编译器都会实例化生成相应
+- **编译系统为它生成可执行代码吗？**
+
+===== Page 15 =====
+
+§ 5.1.2 函数模板的实例化
+
+✧ 那么，是否每次调用函数模板时，编译器都会生成相应的模板函数呢？假如在【例2】中有下面的函数调用：
+
+✧ int u=Max(1,2);
+
+✧ int v=Max(3,4);
+
+✧ int w=Max(5,6);
+
+✧ 编译器是否会实例化生成3个相同的Max(int,int)模板函数呢？
+
+2025-11-20    15
+
+===== Page 16 =====
+
+§5.1.2 函数模板的实例化
+
+✧ 答案是否定的。编译器只在第1次调用时生成模板函数，当之后遇到相同类型的参数调用时，不再生成其他模板函数，它将调用第1次实例化生成的模板函数。
+
+✧ 可以看出，用函数模板比用函数重载更方便，程序更简洁。但它只适用于函数的参数个数相同而类型不同，且函数体相同的情况，如果参数的个数不同，则不能用函数模板。
+
+2025-11-20    16
+
+===== Page 17 =====
+
+例：编程实现数组各元素值相加。
+
+一、为了便于理解，先定义GetSum函数，将整型数组a[ ]的n个元素值相加，并返回它们的和。
+
+二、将类型参数化，得到名为GetSum的函数模板
+
+三、在main函数中实例化函数模板，求double型数组以及整型数组的各元素值相加的和。
+
+2025-11-20    17
+
+===== Page 18 =====
+
+int GetSum(int a[], int n) {
+    int result=0;
+    for (int i=0; i<n; i++)
+    result += a[i];
+    return result;
+}
+
+template < class T >
+T GetSum( T a[], int n )
+{
+    T result=0;
+    for (int i=0; i<n; i++)
+    result += a[i];
+    return result;
+}
+
+void main()
+{
+    double b[3] = {1.8, 2,5};
+    cout << GetSum(b,3);
+    int a[3] = {1, 2, 5};
+    cout << GetSum(a,3);
+}
+
+===== Page 19 =====
+
+- 注意事项：
+
+1. 一个模板参数只能对应一种数据类型  
+   template < class T >  
+   T GetSum( T a[], int n )  
+   {  
+    T result=0;  
+    for (int i=0; i<n; i++)  
+    result += a[i];  
+    return result;  
+}  
+
+2. 模板类型参数不具有隐式类型转换
+
+===== Page 20 =====
+
+§5.1.3 模板参数
+
+✧ 1. 模板参数的匹配问题
+✧ 例如，在【例2】的main()函数中再添加如下语句：
+    cout<<"2, 2.3两数中的大者为："<<Max(2,2.3)<<endl;
+    cout<<" 'a', 2两数中的大者为："<<Max('a',2)<<endl;
+
+✧ 编译程序，将会产生2个编译错误：
+    error C2782: 'T__cdecl Max(T,T)' : template parameter 'T' is ambiguous
+    could be 'double' or 'int'
+    error C2782: 'T__cdecl Max(T,T)' : template parameter 'T' is ambiguous
+    could be 'int' or 'char'
+
+2025-11-20    20
+
+===== Page 21 =====
+
+§5.1.3 模板参数
+
+✧ 1. 模板参数的匹配问题
+✧ 这种问题的解决方法有以下几种：
+✧ (1) 在模板调用时进行参数类型的强制转换，如下所示：
+✧ cout<<"2, 2.3两数中的大者为："<<Max(double(2),2.3)<<endl;
+✧ cout<<" 'a', 2 两数中的大者为："<<Max(int('a'), 2)<<endl;
+
+2025-11-20    21
+
+===== Page 22 =====
+
+§5.1.3 模板参数
+
+✧ 1. 模板参数的匹配问题
+✧ 这种问题的解决方法有以下几种：
+✧ (2) 通过提供<>里面的参数类型来调用这个模板，如下所示：
+✧ cout<<"2, 2.3两数中的大者为："<<Max<double>(2,2.3)<<endl;
+✧ cout<<" 'a', 2 两数中的大者为："<<Max<int>('a', 2)<<endl;
+
+2025-11-20    22
+
+===== Page 23 =====
+
+§5.1.3 模板参数
+
+✧ 1. 模板参数的匹配问题
+✧ 这种问题的解决方法有以下几种：
+✧ （3）指定多个模板参数
+✧ 对于【例2】的Max函数模板来说，我们可以为它指定两个不同的类型参数。
+
+2025-11-20    23
+
+===== Page 24 =====
+
+§5.1.3 模板参数
+
+【例3】将【例2】的max函数模板参数由一个改为两个。
+
+#include <iostream>
+using namespace std;
+template <typename T1,typename T2>
+T1 Max(T1 x,T2 y){ return x>y? x:y ; }
+int main(){
+cout<<"2, 2.3两数中的大者为："<<Max(2,2.3)<<endl;
+cout<<" 'a', 2两数中的大者为："<<Max('a', 2)<<endl;
+return 0; }
+
+程序运行结果如下：
+2, 2.3两数中的大者为：2
+'a', 2两数中的大者为：a
+
+2025-11-20    24
+
+===== Page 25 =====
+
+§5.1.3 模板参数
+
+✧2. 模板形参表
+✧函数模板形参表中除了可以出现用typename或class关键字声明的类型参数外，还可以出现确定类型参数，称为非类型参数。例如：
+✧template <class T1, class T2, class T3, int T4>
+✧T1 Func (T1 a, T 2 b, T3 c)
+✧{ ... }
+
+2025-11-20    25
+
+===== Page 26 =====
+
+§5.1.3 模板参数
+
+✧2. 模板形参表
+✧模板非类型参数名代表了一个潜在的值。它被用做一个常量值，可以出现在模板定义的余下部分。它可以用在要求常量的地方，或是在数组声明中指定数组的大小或作为枚举常量的初始值。在模板调用时只能为其提供相应类型的常数值。非类型参数是受限制的，通常可以是整型、枚举型、对象或函数的引用，以及对象、函数或类成员的指针，但不允许用浮点型（或双精度型）、类对象或void作为非类型参数。
+
+2025-11-20    26
+
+===== Page 27 =====
+
+【例4】用函数模板实现数组的冒泡排序，数组可以是任意类型，数组的大小由模板参数指定。
+#include <iostream>
+using namespace std;
+template <typename T,int size>
+void BubbleSort(T a[])
+{
+    int i,j; bool change;
+    for(i=size-1,change=true;i>=1 && change;--i)
+    {
+    change=false;
+    for(j=0;j<i;++j)
+    if(a[j]>a[j+1])
+    {
+    T temp; temp=a[j];a[j]=a[j+1];a[j+1]=temp;
+    change=true;
+    }
+    }
+}
+
+===== Page 28 =====
+
+int main()
+{
+    int a[]={9,7,5,3,1,0,2,4,6,8};
+    char b[]={'A','C','E','F','D','B','U','V','W','Q');
+    int i;
+    cout<<"******a数组******"<<endl;
+    cout<<"排序前："<<endl;
+    for(i=0;i<10;i++) cout<<a[i]<<" "";
+    cout<<endl;
+    BubbleSort<int,10>(a);
+    cout<<"排序后："<<endl;
+    for(i=0;i<10;i++) cout<<a[i]<<" "";
+    cout<<endl;
+
+程序运行结果如下：
+************************************************************
+排序前：
+    9753102468
+排序后：
+    0123456789
+************************************************************
+排序前：
+    ACEFDBUVWQ
+排序后：
+    ABCDEFQUVW
+
+===== Page 29 =====
+
+cout<<"**********b数组**********<<endl;
+
+cout<<"排序前："<<endl;
+
+for(i=0;i<10;i++) cout<<b[i]<<" ";
+cout<<endl;
+
+BubbleSort<char,10>(b);
+
+    cout<<"排序后："<<endl;
+
+for(i=0;i<10;i++) cout<<b[i]<<" ";
+cout<<endl;
+
+return 0;
+}
+
+程序运行结果如下：
+****************************************************
+排序前：
+9753102468
+排序后：
+0123456789
+****************************************************
+排序前：
+ACEFDBUVWQ
+排序后：
+ABCDEFQUVW
+
+===== Page 30 =====
+
+### 5.1.3 模板参数
+
+- **2. 模板形参表**
+  - template <typename T, int size>
+  - void BubbleSort( T(&a)[size]) { ... }
+  - main()函数中的两个函数调用语句改为：
+  - BubbleSort(a);
+  - BubbleSort(b);
+  - 不过，该程序用VC++6.0的C++编译器不能编译通过，可改用其他编译器，如：VC++7.0的C++编译器、GNU C++编译器。
+
+2025-11-20    30
+
+===== Page 31 =====
+
+§5.1.3 模板参数
+
+✧2. 模板形参表
+✧另外，本程序也可以不使用模板非类型参数来指定数组的大小，而在BubbleSort()函数的参数表中增加一个传递数组大小的int型参数。修改后的函数模板代码如下：
+
+2025-11-20    31
+
+===== Page 32 =====
+
+§ 5.1.3 模板参数
+
+✧ 2. 模板形参表
+✧ template <typename T>
+✧ void BubbleSort(T a[], int n)
+✧ { ...//此处代码与【例4】中的相同，故省略不写
+✧ for(i=n-1,change=true;i>=1 &&change;--i)
+✧ ...//此处代码与【例4】中的相同，故省略不写
+✧ }
+
+✧ 同时，修改main()函数中的两个函数调用语句为：
+✧ BubbleSort(a,10);
+✧ BubbleSort(b,10);
+
+2025-11-20
+
+===== Page 33 =====
+
+§5.1.4 函数模板重载
+
+✧ 像普通函数一样，也可以用相同的函数名重载函数模板。例如：
+
+- char *s1="Beijing 2008",*s2="Welcome to Beijing";
+- cout<<"Beijing 2008, Welcome to Beijing两个字符串中的大者为："<<Max(s1,s2)<<endl;
+
+✧ 运行程序，可以发现上述输出语句的执行结果为：
+- Beijing 2008, Welcome to Beijing两个字符串中的大者为：Beijing 2008
+
+✧ 如何处理这种异常情况？
+
+2025-11-20    33
+
+===== Page 34 =====
+
+【例5】修改【例2】的程序代码，使之也能完成两个字符串数据的比较。
+
+#include <iostream>
+#include <cstring>
+using namespace std;
+template <typename T> //声明函数模板
+T Max(T x,T y)
+{ cout<<"This is a template function!
+max is:";
+    return x>y? x:y;
+}
+
+===== Page 35 =====
+
+char *Max(char *x, char *y)    int main(){
+//重载的普通函数    char *s1="Beijing 2008";
+{ cout<<"This is the overload function    char *s2="Welcome to Beijing!");
+    with char*, char*| max is:";
+    return strcmp(x,y)>0?x:y;    cout<<Max(2,3)<<endl;
+}
+
+函数模板特例化
+
+程序运行结果如下：
+This is a template function! max is:3
+This is a template function! max is:3.03
+This is the overload function with char*, char*| max is: Welcome to Beijing!
+
+2025-11-20    35
+
+===== Page 36 =====
+
+# 函数模板重载：P192-197
+
+✿ 模板函数可以与重载函数共存。在此情况下，
+
+1. 首先匹配类型完全相同的重载函数。
+
+2. 其次，才寻求函数模板来匹配注意，当实参类型不同于形参类型时，不能进行隐式类型转换。
+
+---
+
+**共存时，先重载函数，然后函数模板**
+
+2025-11-20  
+36
+
+===== Page 37 =====
+
+【例6】阅读程序，写出程序的运行结果。
+
+#include <iostream>
+#include <cstring>
+using namespace std;
+//声明函数模板
+template <typename T>
+T Max(T x,T y)
+{ cout<<"Template function! max is:";
+return x>y? x:y;
+}
+
+char* Max(char* x,char* y) //重载的普通函数
+{ cout<<"Overload function with char*,char*! max is:";
+return strcmp(x,y)>0?x:y; }
+
+int Max(int x,int y) //重载的普通函数
+{ cout<<"Overload function with int,int! max is:";
+return x>y? x:y; }
+
+int Max(int x, char y) //重载的普通函数
+{ cout<<"Overload function with int,char! max is:";
+return x>y? x:y; }
+
+===== Page 38 =====
+
+int main(){
+    char *s1="Beijing 2008",*s2="Welcome to Beijing!";
+    cout<<"Max(2,3)<<endl; //调用重载的普通函数
+    cout<<"Max(2.02,3.03)<<endl;//调用函数模板,此时T被double取代
+    cout<<"Max(s1,s2)<<endl; //调用重载的普通函数
+    cout<<"Max(2,'a')<<endl; //调用重载的普通函数
+    cout<<"Max(2.3,'a')<<endl; //调用重载的普通函数
+
+程序运行结果如下：
+Overload function with int,intl max is:3
+Template functionl max is:3.03
+Overload function with char*,char*l max is: Welcome to Beijing!
+Overload function with int,charl max is:97
+Overload function with int,charl max is:97
+
+2025-11-20    38
+
+===== Page 39 =====
+
+【例7】编写求2个数、3个数和一组数中最大数的函数模板。
+
+#include <iostream>
+#include <string>
+using namespace std;
+template <typename T>    //声明函数模板
+T Max(T x,T y) { return x>y? x:y; }
+template <typename T>    //函数模板重载
+T Max(T x,T y,T z)
+{ if(x<y) x=y;  if(x<z) x=z;  return x; }
+
+===== Page 40 =====
+
+//函数模板重载
+template <typename T>
+T Max(T a[],int n)
+//求数组a[n]中的最大数
+{ T temp=a[0];
+    for(int i=1;i<n;i++)
+    if (temp<a[i]) temp=a[i];
+    return temp;
+}
+
+int main(){
+    string s1="Beijing 2008",
+    s2="Welcome to Beijing!");
+    int a[]={1,2,3,4,5,6,7,8,9};
+    cout<<"Max(2,3)<<endl;
+    cout<<"Max(2.02,3.03,4.04)<<endl;
+    cout<<"Max(s1,s2)<<endl;
+    cout<<"Max(a,9)<<endl;
+    return 0;
+}
+
+===== Page 41 =====
+
+# 目录
+
+- 函数模板
+- 类模板
+- STL标准模板库
+
+===== Page 42 =====
+
+# 第5章 模板
+
+- **5.1** 函数模板  
+- **5.2** 类模板  
+   - 5.2.1 类模板的定义  
+   - 5. §2.2类模板的实例化  
+   - 5.2.3 类模板参数  
+   - 类模板与派生（P198）  
+   - 类模板与友元  
+   - 模板实例：双向链表（P200）  
+
+2025-11-20
+
+===== Page 43 =====
+
+# 模板
+
+- 正因为使用宏在功能上的不便和不进行类型检查的危险，C++引入了模板的概念。
+
+## 模板
+- 函数模板
+- 类模板
+
+2025-11-20    43
+
+===== Page 44 =====
+
+§5.2.1 类模板的定义
+
+❖ 类模板的一般定义格式如下：
+template<class T1, class T2, ... >
+class 类模板名
+{
+   类体
+};
+例如：
+template <class A, class B> class CMath{
+    public:
+    A m_a;
+    B func() {...};
+};
+
+===== Page 45 =====
+
+# §5.2.1 类模板的定义
+
+类模板里成员函数的写法：  
+template <class 类型参数1, class 类型参数2, ……> //类型参数表  
+返回值类型 类模板名<类型参数名列表>::成员函数名（参数表）  
+
+---
+
+将类模板实例化成模板类所用的类型实参  
+
+用类模板定义对象的写法  
+类模板名 <真实类型参数表> 对象名(构造函数实参表)；  
+
+可以包含非参数类型。  
+不能为空！  
+
+将模板类实例化成对象时，  
+构造函数所用的参数  
+
+===== Page 46 =====
+
+【例5-4】：采用类模板。
+s5 4\smain5 4.cpp
+
+template <class Type>
+class TClass {
+public:
+    TClass(Type); //使用缺省的析构函数
+    void SetItem(Type);
+    Type GetItem();
+private:
+    Type m_item;
+};
+
+//定义类模板构造函数
+template <class Type>
+TClass<Type>::TClass(Type item) { m_item = item; }
+
+//定义类模板成员函数
+template <class Type>
+void TClass<Type>::SetItem(Type item){ m_item = item; }
+
+//定义类模板成员函数
+template <class Type>
+Type TClass<Type>::GetItem() { return m_item; }
+void main()
+{
+    TClass<int> Obj1(128);
+    //定义一个TClass<int>模板类对象
+    cout << Obj1.GetItem() << endl;
+    Obj1.SetItem(218);
+    cout << Obj1.GetItem() << endl;
+
+    TClass<float> Obj2(0.128);
+    //定义一个TClass<float>模板类对象
+    cout << Obj2.GetItem() << endl;
+    Obj2.SetItem(0.218);
+    cout << Obj2.GetItem() << endl;
+
+    cin.get();
+}
+
+===== Page 47 =====
+
+# 注意
+
+1. 类模板将类中涉及到的数据成员的类型或函数参数类型抽象为类型参数。
+2. 类模板只是一段通用的类代码,不能生成具体对象；只有实例化为模板类后，才能用来生成具体对象。
+3. 如果类型形参多于一个，则每个形参前都要使用关键词class或typename。
+
+2025-11-20    47
+
+===== Page 48 =====
+
+填空练习：
+
+template < class T >
+class Sample{
+    T_n;
+public:
+    Sample( T_i ){n=i;}
+    void operator++( );
+    void disp(){
+    cout<<n<<endl;
+    }
+};
+
+template < class T >
+void Sample<T>::operator++(){
+    n+=1;
+}
+
+void main(){
+    Sample <char> s('a');
+    Sample <double> t(96.87);
+    s++;
+    t++;
+    s.disp();
+    t.disp();
+}
+
+===== Page 49 =====
+
+template<class T>
+class CMath {
+public:
+    CMath(T& t1, T& t2) :m_t1(t1), m_t2(t2) {}
+    T add() { return m_t1 + m_t2; }
+private:
+    T m_t1;
+    T m_t2;
+};
+
+int main() {
+    int nx = 10, ny = 20;
+    CMath<int> m1(nx,ny);
+    cout << m1.add() << endl;
+
+    double dx = 12.3, dy = 45.6;
+    CMath<double> m2(dx,dy);
+    cout << m2.add() << endl;
+
+    string sx = "hello", sy = "world";
+    CMath<string> m3(sx, sy);
+    cout << m3.add() << endl;
+    return 0;
+}
+
+// 类模板外实现成员函数
+template<class T>
+T CMath<T>::add() {
+    return m_t1 + m_t2;
+}
+
+程序运行结果如下：
+30
+57.9
+hello world
+
+===== Page 50 =====
+
+class Integer{
+public:
+    Integer(int i):m_i(i) {
+    Integer operator+(Integer &that)
+    { return m_i + that.m_i; }
+private: int m_i;
+};
+template<class T>
+class CMath {
+public:
+    CMath(T& t1, T& t2) :m_t1(t1), m_t2(t2) {}
+    T add() { return m_t1 + m_t2; }
+private:
+    T m_t1;
+    T m_t2;
+};
+
+成员函数只有在被调用时才会被实例化
+
+int main()
+{
+    Integer ix=100, ly=200;
+    CMath<Integer> m2(ix,ly);
+    m2.add();
+
+    int nx = 10, ny = 20;
+    CMath<int> m(nx,ny);
+    cout << m.add() << endl;
+    return 0;
+
+===== Page 51 =====
+
+# 类模板的静态成员
+
+## 类模板的静态成员：
+
+- **类模板中的静态成员即不是每个对象拥有一份。**
+- **也不是类模板拥有一份。**
+- **而应该是由类模板实例化出的每一个真正的类各有一份。**
+- **且为该实例化类定义的所有对象共享。**
+
+===== Page 52 =====
+
+template <class T>
+class A {
+    public:
+    static void print() {
+    cout << "&m_!:" << &m_! << "," << "&m_t:" << &m_t << endl;
+    }
+    static int m_t;
+    static T m_t;
+};
+
+template <class T> int A<T>::m_t;
+template <class T> T A<T>::m_t;
+
+int main() {
+    A<int> x, y, z;
+    x.print(); y.print(); z.print();
+    A<int>::print();
+
+    A<double> m, n, t;
+    m.print(); n.print(); t.print();
+    A<double>::print();
+    return 0;
+}
+
+由类模板实例化出的类A<double>有一份静态成员，被该类的对象共享。
+
+输出结果为：
+&m_t:0x4030d0,&m_t:0x4030e0
+&m_t:0x4030d0,&m_t:0x4030e0
+&m_t:0x4030d0,&m_t:0x4030e0
+&m_t:0x4030d0,&m_t:0x4030e0
+&m_t:0x4030b0,&m_t:0x4030c0
+&m_t:0x4030b0,&m_t:0x4030c0
+&m_t:0x4030b0,&m_t:0x4030c0
+&m_t:0x4030b0,&m_t:0x4030c0
+
+===== Page 53 =====
+
+类模板的递归实例化
+
+类模板的递归实例化：
+
+- 可以使用任何类型来实例化类模板。
+- 由类模板实例化产生的类也可以用来实例化类模板自身，这种做法称之为类模板的递归实例化。
+- 通过这种方法可以构建空间上具有递归特性的数据结构（例如：多维数组）。
+
+===== Page 54 =====
+
+template <class T>
+class Array {
+    public:
+    T &operator[]{int i} { return m_arr[i]; }
+    private:
+    T m_arr[10];
+};
+
+int main() {
+    Array<Array<int> > m;//类模板的递归实例化
+    for (int i = 0; i < 10; i++) {
+    for (int j = 0; j < 10; j++) {
+    m[i][j] = i + j;
+    }
+    }
+    for (int i = 0; i < 10; i++) {
+    for (int j = 0; j < 10; j++) {
+    cout << m[i][j] << " ";
+    }
+    cout << endl;
+    }
+}
+
+return 0;
+
+输出结果为：
+0123456789
+12345678910
+234567891011
+3456789101112
+45678910111213
+567891011121314
+6789101112131415
+78910111213141516
+891011121314151617
+9101112131415161718
+
+===== Page 55 =====
+
+# 类模板的全局转化
+
+## 类模板的全局转化：
+
+- **全类** 将化: 将化一个类模板可以转化该类模板所有的成员函数，相当于重新写了个针对某种特定数据类型的具体类。
+  声明形式:
+  template<> class类模板名<类型参1,...>{...};
+   例如:template<>class CMath<char*>{...};
+
+- **成员** 将化: 类模板将化除了可以对整个类进行转化以外，可以只针对某部分成员函数进行转化。
+  声明形式:
+  template<> 返回值类型 类模板名<类型参数1...>::成员函数名(调用参数1...){...}
+  例如:
+  template<> char *const CMath<char* const>::sum(...){...}
+
+===== Page 56 =====
+
+#include <iostream>
+#include <cstring>
+using namespace std;
+template<class T>
+class CMath {
+    public:
+    CMath(T &t1, T &t2) : m_t1(t1), m_t2(t2) {}
+    T add() { return m_t1 + m_t2; }
+    private:
+    T m_t1;
+    T m_t2;
+};
+
+//全类转化
+template<>
+class CMath<char* const> {
+public:
+    CMath<char* const>(char* const& t1, char* const& t2)
+    :m_t1(t1), m_t2(t2) {}
+    char* const add() {
+    return strcat(m_t1, m_t2);
+    }
+private:
+    char* const m_t1;
+    char* const m_t2;
+
+int main() {
+    int nx = 10, ny = 20;
+    CMath<int> m1(nx, ny);
+    cout << m1.add() << endl;
+
+    double dx = 12.3, dy = 45.6;
+    CMath<double> m2(dx, dy);
+    cout << m2.add() << endl;
+
+    string sx = "hello", sy = " world";
+    CMath<string> m3(sx, sy);
+    cout << m3.add() << endl;
+
+    char cx[256] = "hello", cy[256] = " world";
+    CMath<char*const> m4(cx, cy);
+    m4.add();
+    return 0;
+}
+
+===== Page 57 =====
+
+#include <iostream>
+#include <cstring>
+using namespace std;
+template<class T>
+class CMath {
+    public:
+    CMath(T &t1, T &t2) : m_t1(t1), m_t2(t2) {}
+    T add() { return m_t1 + m_t2; }
+    private:
+    T m_t1;
+    T m_t2;
+};
+
+//成员转化
+template<>
+char *const CMath<char *const>::add() {
+    return strcat(m_t1, m_t2);
+}
+
+只针对某部分成员函数进行转化。
+
+int main() {
+    int nx = 10, ny = 20;
+    CMath<int> m1(nx, ny);
+    cout << m1.add() << endl;
+
+    double dx = 12.3, dy = 45.6;
+    CMath<double> m2(dx, dy);
+    cout << m2.add() << endl;
+
+    string sx = "hello", sy = " world";
+    CMath<string> m3(sx, sy);
+    cout << m3.add() << endl;
+
+    char cx[256] = "hello", cy[256] = " world";
+    CMath<char *const> m4(cx, cy);
+    m4.add();
+    return 0;
+}
+
+===== Page 58 =====
+
+类模板的局部特化
+
+类模板的局部特化：
+- 类模板的局部特化，除非必要否则尽量不要特化，因为特化版本过多容易引发编译器匹配歧义。
+
+58
+
+===== Page 59 =====
+
+template<class T, class D>class CMath {
+    public:
+    static void foo()
+    { cout << "1:CMath<T,D>::foo" << endl; }
+};
+
+//局部特化
+template<class T>class CMath<T, short> {
+    public:
+    static void foo()
+    { cout << "2:CMath<T,short>::foo" << endl; }
+};
+
+template<class T>class CMath<T, T> {
+    public:
+    static void foo()
+    { cout << "3:CMath<T,T>::foo" << endl; }
+};
+
+template<class T, class D>class CMath<T *, D *> {
+    public:
+    static void foo()
+    { cout << "4:CMath<T*,D*>::foo" << endl; }
+}
+
+int main() {
+    CMath<int, double>::foo(); //1
+    CMath<int, short>::foo(); //2
+    CMath<short, short>::foo(); //匹配歧义
+    CMath<int *, double *>::foo(); //4
+    CMath<int *, int *>::foo(); //匹配歧义
+    return 0;
+}
+
+特化版本过多容易引发编译器匹配歧义。
+
+===== Page 60 =====
+
+# 类模板扩展：类型参数
+
+## 类型参数的缺省值：
+- 类模板的类型形参可以带缺省值。
+- 实例化类模板时，如果提供了类型实参则用所提供的类型实参来实例化类模板，如果没有提供类型实参则用相应的类型形参的缺省类型来实例化类模板。
+- 如果类模板的某个类型形参带有缺省值，那么它后面的类型形参都必须带缺省值。
+
+## 非类型（数值化）参数：
+- 类模板的模板形参并不限于类型参数，普通数值也可以作为模板的参数。
+
+===== Page 61 =====
+
+#include <iostream>
+#include <typeinfo> //typedef运算符头文件
+using namespace std;
+
+template<class T = short, class D = int>
+class CMath {
+    public:
+    void print() {
+    cout << "m_t:" << typed(m_t).name() << ","
+    << "m_d:" << typed(m_d).name() << endl;
+    }
+    private:
+    T m_t;
+    D m_d;
+};
+
+int main() {
+    CMath<float, double> m;    输出结果为:
+    m.print();    m_tf,m_d:d
+    m_ts,m_d:i
+
+    CMath<> m2;
+    m2.print();
+    return 0;
+
+===== Page 62 =====
+
+#include <iostream>
+using namespace std;
+
+template <class T = double, size_t S = 15>
+class Array {
+    public:
+    T &operator[](int i) {
+    return m_arr[i];
+    }
+    size_t size() {
+    return S;
+    }
+private:
+    T m_arr[S];
+};
+
+# 非类型（数值型）参数
+
+int main() {
+    Array<int> a;
+    for (int i = 0; i < a.size(); i++)
+    a[i] = i + 1;
+    for (int i = 0; i < a.size(); i++)
+    cout << a[i] << " ";
+    cout << endl;
+    return 0;
+}
+
+输出结果为：
+\[ 123456789101112131415 \]
+
+===== Page 63 =====
+
+§5. §2.2 类模板的实例化
+
+- 类模板、模板类及模板对象之间的关系为：由类模板实例化生成针对具体数据类型的模板类，再由模板类定义模板对象。
+- 用类模板定义对象的形式如下：
+  - 类模板名<实际类型名表> 对象名；
+  - 类模板名<实际类型名表> 对象名(实参表)；
+
+2025-11-20    63
+
+===== Page 64 =====
+
+# 栈（Stack）
+
+- ➔ 栈是只能从一端访问的线性结构，可以访问的这一端称栈顶，另一端称栈底。栈是一种后进先出的数据结构。
+- ➔ 栈示意图
+
+| 入栈 | 出栈 |
+|---|---|
+| \( a_n \)    | 栈顶 |
+| \( a_2 \)    | 栈底 |
+| \( a_1 \)    |    |
+
+2025-11-20    64
+
+===== Page 65 =====
+
+# 栈的应用举例——表达式处理
+
+a/b+c*d  
+(a)  
+t1  
+t1=a/b  
++  
+a/b+c*d  
+(b)  
+t2  
+t1  
+t2=c*d  
++  
+a/b+c*d  
+(d)  
+f3  
+f3=t1+t2  
+a/b+c*d  
+(e)  
+a/b+c*d  
+(c)  
+
+---
+
+2025-11-20  
+65
+
+===== Page 66 =====
+
+# 栈的状态
+
+## 入栈
+- 出栈
+- 数组下标 max
+- n
+- 初始状态（栈空）
+
+## 入栈
+- 数组下标 max
+- n
+- 栈顶
+
+## 出栈
+- a_{max}
+- a_n
+- a_1
+- a_0
+
+## 栈顶
+- 栈满状态
+
+2025-11-20
+
+66
+
+===== Page 67 =====
+
+# 栈的基本操作
+
+- 初始化
+- 入栈
+- 出栈
+- 清空栈
+- 访问栈顶元素
+- 检测栈的状态（满、空）
+
+2025-11-20    67
+
+===== Page 68 =====
+
+间接的Stack类模板举例：
+
+template < class T >
+class Stack
+{
+public:
+    Stack();
+    void push(T i);
+    T pop();
+Private:
+    T st[MAX];
+    int top;
+}
+
+类模板的实现：
+
+template < class T >
+Stack<T>:: Stack(){
+    top=-1;
+}
+
+template < class T >
+void Stack<T>:: push(T i)
+{
+    st[++top]=i;
+}
+
+template < class T >
+T Stack<T>:: pop()
+{
+    return st[top-];
+}
+
+2025-11-20
+
+68
+
+===== Page 69 =====
+
+void main(){
+    Stack<int> stackOfint;
+    stackOfint. push(1);
+    stackOfint. push(2);
+    stackOfint. push(3);
+    for (int i=0;i<3;i++)
+    cout<< stackOfint.pop()<<endl;
+    Stack<double> stackOfint;
+    stackOfint. push(1.11);
+    stackOfint. push(2.22);
+    stackOfint. push(3.33);
+    for (int i=0;i<3;i++)
+    cout<< stackOfint.pop()<<endl;
+}
+
+===== Page 70 =====
+
+【例】设计一个堆栈的类模板Stack。
+
+//Stack.h
+const int SSize=10;  //SSize为栈的容量大小
+template <class T >  //声明类模板，T为类型参数
+class Stack
+{public:
+    Stack(){top=0;}
+    void Push(T e);  //入栈操作
+    T Pop();    //出栈操作
+    bool StackEmpty()  {return top==0;}
+    bool StackFull()  {return top==SSize;}
+private:
+    T data[SSize];  //栈元素数组，固定大小为SSize
+    int top;    //栈顶指针
+
+===== Page 71 =====
+
+//push成员函数的类外定义
+template <class T>
+void Stack<T>::Push(T e)
+{
+    if(top==SSize)
+    {
+    cout<<"Stack is Full! Don't push data!"<<endl;
+    return;
+    }
+    data[top++]=e;
+}
+
+//pop成员函数的类外定义
+template <class T>
+inline T Stack<T>::Pop()
+{
+    if(top==0)
+    {
+    cout<<"Stack is Empty! Don't pop data!"<<endl;
+    return 0;
+    }
+    top--;
+    return data[top];
+}
+
+===== Page 72 =====
+
+int main(){
+    Stack<int> int_stack;
+    for(int i=1 ;i<10 ;i++)
+    int_stack.Push(i);
+    cout << int_stack.Pop() << endl;
+    return 0 ;
+    class Stack{
+    public:
+    Stack(){top=0;}
+    void Push(int e); //入栈操作
+    int Pop(); //出栈操作
+    bool StackEmpty(){return top==0;} //判断栈是否为空
+    bool StackFull(){ return top==10;} //判断栈是否已满
+    private:
+    int data[10];
+    int top; //栈顶指针
+};
+
+===== Page 73 =====
+
+#include "Stack.h"
+#include <iostream>
+using namespace std;
+int main()
+{
+    Stack<int> int_stack;
+    Stack<char> char_stack;
+    for(int i=1 ;i<10 ;i++)
+    int_stack.Push(i);
+    cout<<"******int stack******"<<endl;
+    while (!int_stack.StackEmpty())
+    cout<<int_stack.Pop()<<" '";
+    cout<<endl;
+
+    char_stack.push('A');
+    char_stack.push('B');
+    char_stack.push('C');
+    char_stack.push('D');
+    char_stack.push('E');
+    cout<<"\n******char stack****\n";
+    while (!char_stack.StackEmpty())
+    cout<<char_stack.Pop()<<" '";
+    cout<<endl;
+    return 0;
+}
+
+===== Page 74 =====
+
+类模板
+template <class T>
+class Stack{
+    ……
+};
+
+实例化    实例化    实例化
+
+模板类
+Stack<int>
+
+模板类
+Stack<char>
+
+实例化    实例化
+
+对象
+int_stack
+
+对象
+char_stack
+
+图5-2 类模板、模板类及模板对象之间的关系图
+
+2025-11-20    74
+
+===== Page 75 =====
+
+### 说明：
+
+- (1) 由类模板创建其实例模板类时，必须为类模板的每个模板参数显式指定模板实参。
+- (2) 类模板成员函数的实例化发生在该成员函数被调用时，这就意味着只有那些被调用的成员函数才会被实例化。或者说，只有当成员函数被调用时，编译器才会为它生成真正的函数代码。
+- (3) 由于类模板包含类型参数，因此又称为参数化的类。则类模板是类的抽象，模板类是类模板的实例。利用类模板可以建立各种数据类型的类。
+
+2025-11-20
+
+===== Page 76 =====
+
+§5.2.3 类模板参数
+
+1. 非类型参数
+与函数模板的模板参数一样，类模板的模板参数中也可以出现非类型参数。对于堆栈类模板Stack，也可以不定义一个int型常变量SSize来指定栈的容量大小，而改成为其增加一个非类型参数。
+
+2025-11-20    76
+
+===== Page 77 =====
+
+【例】设计一个堆栈的类模板Stack，堆栈大小使用非类型（数值化）参数。
+
+//Stack.h
+template <class T, int SSize>  //声明类模板，T为类型参数，
+//SSize为栈的容量大小（非类型参数）
+class Stack
+{public:
+    Stack(){top=0;}
+    void Push(T e);  //入栈操作
+    T Pop();    //出栈操作
+    bool StackEmpty()  {return top==0;}
+    bool StackFull()  {return top==SSize;}
+private:
+    T data[SSize];  //栈元素数组，固定大小为SSize
+    int top;    //栈顶指针
+
+===== Page 78 =====
+
+//push成员函数的类外定义
+template <class T, int SSize>
+void Stack<T,SSize>::Push(T e)
+{
+    if(top==SSize)
+    {
+    cout<<"Stack is Full! Don't push data!"<<endl;
+    return;
+    }
+    data[top++]=e;
+}
+
+//pop成员函数的类外定义
+template <class T,int SSize>
+inline T Stack<T,SSize>::Pop()
+{
+    if(top==0)
+    {
+    cout<<"Stack is Empty! Don't pop data!"<<endl;
+    return 0;
+    }
+    top--;
+    return data[top];
+}
+
+===== Page 79 =====
+
+§5.2.3 类模板参数
+
+✧ 当需要这个模板的一个实例时，必须为非类型参数SSize显式提供一个编译时常数值。例如：
+
+✧ Stack<int,10> int_stack;
+
+2025-11-20    79
+
+===== Page 80 =====
+
+§5.2.3 类模板参数
+
+❖ 2. 默认模板参数
+❖ 在类模板中，可以为模板参数提供默认参数，但是在函数模板中却不行。例如，为了使上述的固定大小的Stack类模板更友好一些，可以为其非类型模板参数SSize提供默认值，如下所示：
+
+2025-11-20    80
+
+===== Page 81 =====
+
+# §5.2.3 类模板参数
+
+template <class T,int SSize=10>
+
+class Stack  
+{public:  
+...  
+private:  
+    T data[SSize]; //栈元素数组，固定大小为SSize  
+    int top; //栈顶指针  
+};  
+
+2025-11-20    81
+
+===== Page 82 =====
+
+§5.2.3 类模板参数
+
+说明：
+（1）作为默认的模板参数，它们只能被定义一次，编译器会知道第1次的模板声明或定义。
+（2）指定默认值的模板参数必须放在模板形参表的右端，否则出错。
+
+template <class T1,class T2,class T3=double,int N=100> //正确
+template <class T1,class T2=double,class T3,int N=100> //错误
+
+2025-11-20    82
+
+===== Page 83 =====
+
+§5.2.3 类模板参数
+
+说明：
+（3）可以为所有模板参数提供默认值，但在声明一个实例时必须使用一对空的尖括号，这样编译器就知道说明了一个类模板。
+
+2025-11-20    83
+
+===== Page 84 =====
+
+# §5.2.3 类模板参数
+
+说明：
+
+template <class T=int,int SSize=10>
+
+class Stack  
+{public:  
+...  
+private:  
+
+---
+
+## Stack<> mystack; //same as Stack<int,10>
+
+T data[SSize]; //栈元素数组，固定大小为SSize  
+int top; //栈顶指针  
+
+};
+
+2025-11-20
+
+===== Page 85 =====
+
+# 类模板与派生  
+（P198页）  
+
+2025-11-20  
+85
+
+===== Page 86 =====
+
+5.3.2 类模板与派生
+
+❖ 类模板也能够派生和继承。
+❖ 1. 类模板从类模板派生
+❖ 2. 类模板从模板类派生
+❖ 3. 类模板从普通类派生
+❖ 4. 普通类从模板类派生
+
+作为非模板类的基类，必须是类模板实例化后的模板类，并且定义派生类前不需要模板声明语句。
+
+===== Page 87 =====
+
+1. 类模板从类模板派生
+
+template <class Type>
+class TLinkList
+{//基类类模板定义
+};
+template<class Type>
+class TOrderedLinkList:public TLinkList<Type>
+{//派生类类模板定义
+
+===== Page 88 =====
+
+1. 类模板从类模板派生  
+template <class T1, class T2>  
+class A {  
+    T1 v1; T2 v2;  
+};
+
+template <class T1, class T2>  
+class B: public A<T2,T1> {  
+    T1 v3; T2 v4;  
+};
+
+template <class T>  
+class C: public B<T,T> {  
+    T v5;  
+};
+
+int main() {  
+    B<int, double> obj1;  
+    C<int> obj2;  
+    return 0;  
+}
+
+class B<int, double>:  
+public A<double,int>  
+{  
+    int v3; double v4;  
+};
+
+class A<double, int>  
+{  
+    double v1; int v2;  
+};
+
+===== Page 89 =====
+
+2. 类模板从模板类派生
+
+template <class Type>
+class TLinkList
+{//基类类模板定义
+};
+template<class Type>
+class TOrderedLinkList:public TLinkList<int>
+{//派生类类模板定义
+
+注意：这里是一个具体的int类型
+
+===== Page 90 =====
+
+2. 类模板从模板类派生  
+template <class T1, class T2>  
+class A {  
+    T1 v1; T2 v2;  
+};
+
+template <class T>  
+class B:public A<int, double> {  
+    T v;  
+};
+
+int main() {  
+    B<char> obj1; //自动生成两个模板类：A<int, double> 和 B<char>  
+    return 0;
+
+===== Page 91 =====
+
+3. 类模板从普通类派生
+
+class A {
+    int v1;
+};
+template <class T>
+class B:public A { //所有从B实例化得到的类，都以A为基类
+    T v;
+};
+int main() {
+    B<char> obj1;
+    return 0;
+}
+
+===== Page 92 =====
+
+4. 普通类从模板类派生  
+template <class T>  
+class A {  
+    T v1;  
+    int n;  
+};  
+
+class B:public A<int>(  
+    double v;  
+);  
+int main() {  
+    B obj1;  
+    return 0;  
+}
+
+===== Page 93 =====
+
+# 类模板与友元  
+（补充）  
+
+2025-11-20  
+93
+
+===== Page 94 =====
+
+- 函数、类、类的成员函数作为类模板的友元
+- 函数模板作为类模板的友元
+- 函数模板作为类的友元
+- 类模板作为类模板的友元
+
+===== Page 95 =====
+
+函数、类、类的成员函数作为类模板的友元
+
+void Func1() { }
+class A { };
+class B
+{
+public:
+    void Func() {}
+};
+template <class T>
+class TmpI
+{
+    friend void Func1();
+    friend class A;
+    friend void B::Func();
+}; //任何从Tmp1实例化来的类，都有以上三个友元
+
+===== Page 96 =====
+
+# 函数模板作为类模板的友元
+
+#include <iostream>
+#include <string> using namespace std;
+template <class T1, class T2> class Pair {
+private:
+    T1 key; //关键字
+    T2 value; //值
+public:
+    Pair(T1 k,T2 v):key(k),value(v) {};
+    bool operator < ( const Pair<T1,T2> & p) const;
+    template <class T3, class T4>
+    friend ostream & operator<< ( ostream & o,
+    const Pair<T3,T4> & p);
+
+===== Page 97 =====
+
+函数模板作为类模板的友元
+
+template<class T1,class T2>
+bool Pair<T1,T2>::operator < ( const Pair<T1,T2> & p) const
+{ //"小"的意思就是关键字小
+    return key < p.key;
+}
+template <class T1,class T2>
+ostream & operator<< (ostream & o,const Pair<T1,T2> & p)
+{
+    o << "(" << p.key << "," << p.value << ")" ;
+    return o;
+}
+
+===== Page 98 =====
+
+函数模板作为类模板的友元
+
+int main()
+{
+    Pair<string,int> student("Tom",29);
+    Pair<int,double> obj(12,3.14);
+    cout << student << " " << obj;
+    return 0;
+}
+
+输出：
+(Tom,29) (12,3.14)
+
+任意从 template <class T1,class T2>
+ostream & operator<< (ostream & o,const Pair<T1,T2> & p)
+生成的函数，都是任意Pair模板类的友元
+
+===== Page 99 =====
+
+类模板作为类模板的友元
+
+#include <iostream> using namespace std;
+template <class T>
+class B {
+    T v;
+public:
+    B(T n):v(n) {}
+    template <class T2>
+    friend class A;
+};
+template <class T>
+class A {
+    public:
+    void Func() {
+    B<int> o(10);
+    cout << o.v << endl;
+    }
+};
+
+int main()
+{
+    A< double > a;
+    a.Func(); return 0;
+}
+
+输出：
+10
+
+A< double>类，成了B<int>类的友元。任何从A模版实例化出来的类，都是任何B实例化出来的类的友元
+
+===== Page 100 =====
+
+# 目录
+
+- 函数模板
+- 类模板
+- STL标准模板库
+
+===== Page 101 =====
+
+川大夢  
+SICHUAN UNIVERSITY  
+
+谢谢！  
+
+2023-11-20

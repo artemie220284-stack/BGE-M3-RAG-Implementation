@@ -1,0 +1,153 @@
+===== Page 1 =====
+
+高级C++编程笔记
+个人学习总结
+
+===== Page 2 =====
+
+# 第一章：现代C++特性
+
+## 智能指针
+- unique_ptr：独占所有权的智能指针
+- shared_ptr：共享所有权的智能指针  
+- weak_ptr：不增加引用计数的智能指针
+
+## Lambda表达式
+基本语法：[捕获列表](参数列表) -> 返回类型 {函数体}
+例如：auto add = [](int a, int b) -> int { return a + b; };
+
+===== Page 3 =====
+
+# 第二章：设计模式在C++中的应用
+
+## 单例模式
+class Singleton {
+private:
+    static Singleton* instance;
+    Singleton() {}
+public:
+    static Singleton* getInstance() {
+        if (!instance) instance = new Singleton();
+        return instance;
+    }
+};
+Singleton* Singleton::instance = nullptr;
+
+## 工厂模式
+class Product {
+public:
+    virtual void operation() = 0;
+};
+class ConcreteProduct : public Product {
+public:
+    void operation() override { /* 具体实现 */ }
+};
+
+===== Page 4 =====
+
+# 第三章：STL高级用法
+
+## 算法复杂度
+- vector：随机访问O(1)，尾部插入O(1)，中间插入O(n)
+- list：随机访问O(n)，插入删除O(1)
+- map：查找、插入、删除O(log n)
+
+## 自定义比较器
+struct Compare {
+    bool operator()(const Student& a, const Student& b) const {
+        return a.score > b.score; // 按分数降序排列
+    }
+};
+set<Student, Compare> studentSet;
+
+===== Page 5 =====
+
+# 第四章：多线程编程
+
+## std::thread基础
+#include <thread>
+#include <iostream>
+
+void printHello() {
+    std::cout << "Hello from thread!" << std::endl;
+}
+
+int main() {
+    std::thread t(printHello);
+    t.join();
+    return 0;
+}
+
+## 互斥锁
+std::mutex mtx;
+void safeIncrement(int& counter) {
+    std::lock_guard<std::mutex> lock(mtx);
+    counter++;
+}
+
+===== Page 6 =====
+
+# 第五章：性能优化技巧
+
+## 移动语义
+class Buffer {
+private:
+    int* data;
+    size_t size;
+public:
+    // 移动构造函数
+    Buffer(Buffer&& other) noexcept 
+        : data(other.data), size(other.size) {
+        other.data = nullptr;
+        other.size = 0;
+    }
+};
+
+## 返回值优化(RVO)
+Vector createVector() {
+    return Vector(100); // 编译器可能会进行RVO优化
+}
+
+===== Page 7 =====
+
+# 第六章：常见错误与调试
+
+## 内存泄漏检测
+- 使用valgrind工具
+- 使用智能指针避免裸指针
+- 注意循环引用问题
+
+## 调试技巧
+1. 使用gdb进行调试
+2. 添加断言assert()
+3. 使用日志系统记录关键信息
+
+===== Page 8 =====
+
+# 第七章：项目实践经验
+
+## 代码规范
+- 命名约定：类名大写开头，变量小写
+- 注释规范：函数头注释说明功能
+- 缩进：使用4个空格
+
+## 构建系统
+- 使用CMake管理项目
+- 区分Debug和Release构建
+- 编写单元测试
+
+===== Page 9 =====
+
+# 重要提醒
+
+1. 总是检查指针是否为空
+2. 避免使用全局变量
+3. 注意异常安全性
+4. 编写自解释的代码
+5. 定期进行代码审查
+
+===== Page 10 =====
+
+更新日期：2025-12-14
+笔记作者：学生A
+版本：v1.0
